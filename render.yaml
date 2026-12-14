@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: topic-recommendation-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:create_app()"
+    envVars:
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: HTTPS_ENABLED
+        value: "1"
+      - key: DEFAULT_ADMIN_PASSWORD
+        value: "Admin@12345"
+      - key: DEFAULT_SUPERVISOR_PASSWORD
+        value: "Supervisor@123"
