@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Topic Recommendation and Similarity Detection System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<script>
+document.querySelectorAll(".score-bar[data-width]").forEach(function (bar) {
+    const fill = bar.querySelector(".score-fill");
+    if (fill) {
+        fill.style.width = bar.dataset.width + "%";
+    }
+});
+</script>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<header>
+    <div class="header-inner">
+        <div class="brand-bar">
+            <h1>Topic Recommendation &amp; Similarity Detection System</h1>
+            <span class="sys-tag">FUWUKARI // CS DEPT // LEXICAL ENGINE</span>
+        </div>
+        {% if g.user %}
+        <nav>
+            {% if g.user.role == 'student' %}
+                <a href="{{ url_for('student_recommend') }}" class="{% if request.endpoint == 'student_recommend' %}active{% endif %}">Recommend Topics</a>
+                <a href="{{ url_for('student_check') }}" class="{% if request.endpoint == 'student_check' %}active{% endif %}">Check Similarity</a>
+                <a href="{{ url_for('student_submit') }}" class="{% if request.endpoint == 'student_submit' %}active{% endif %}">Submit Topic</a>
+                <a href="{{ url_for('student_status') }}" class="{% if request.endpoint == 'student_status' %}active{% endif %}">Submission Status</a>
+            {% elif g.user.role == 'supervisor' %}
+                <a href="{{ url_for('supervisor_submissions') }}" class="{% if request.endpoint in ('supervisor_submissions', 'supervisor_review') %}active{% endif %}">Review Submissions</a>
+                <a href="{{ url_for('supervisor_recommend') }}" class="{% if request.endpoint == 'supervisor_recommend' %}active{% endif %}">Recommend Topics</a>
+            {% elif g.user.role == 'admin' %}
+                <a href="{{ url_for('admin_topics') }}" class="{% if request.endpoint == 'admin_topics' %}active{% endif %}">Manage Topics</a>
+                <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint == 'admin_users' %}active{% endif %}">Manage Users</a>
+                <a href="{{ url_for('admin_threshold') }}" class="{% if request.endpoint == 'admin_threshold' %}active{% endif %}">Similarity Threshold</a>
+                <a href="{{ url_for('admin_reports') }}" class="{% if request.endpoint == 'admin_reports' %}active{% endif %}">System Reports</a>
+            {% endif %}
+            <form method="post" action="{{ url_for('logout') }}">
+                <button type="submit" class="btn-nav">Logout ({{ g.user.fullName }})</button>
+            </form>
+        </nav>
+        {% endif %}
+    </div>
+</header>
+
+<main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

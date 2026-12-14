@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Add New User</h2>
+    <form method="post">
+        <input type="hidden" name="action" value="add">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" required>
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="role">Role</label>
+        <select id="role" name="role">
+            <option value="student">Student</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="admin">Admin</option>
+        </select>
+
+        <label for="password">Password (minimum 6 characters)</label>
+        <input type="password" id="password" name="password" minlength="6" required>
+
+        <button type="submit">Create User</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Registered Users ({{ users|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.user_id }}</td>
+                <td>{{ u.full_name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.role }}</td>
+                <td>
+                    {% if u.user_id != g.user.userId %}
+                    <form method="post">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                    {% else %}
+                    Current User
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

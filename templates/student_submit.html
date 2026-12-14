@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Submit Proposed Topic{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Submit Proposed Topic to Supervisor</h2>
+    <p>Every submission automatically runs a similarity check and attaches the similarity report for your supervisor.</p>
+
+    {% if warning_report %}
+    <div class="alert alert-high">
+        <strong>HIGH Similarity Warning:</strong> Combined score is {{ "%.4f"|format(warning_report.combined_score) }}
+        (Threshold: {{ warning_report.threshold }}). Closest match: <em>"{{ warning_report.matches[0].title }}"</em>.
+        You may revise your title below or confirm submission to your supervisor.
+    </div>
+    {% endif %}
+
+    <form method="post">
+        <label for="proposed_title">Proposed Project Title</label>
+        <input type="text" id="proposed_title" name="proposed_title" value="{{ proposed_title }}" required>
+
+        <label for="supervisor_id">Assigned Supervisor</label>
+        <select id="supervisor_id" name="supervisor_id" required>
+            <option value="">-- Select Supervisor --</option>
+            {% for sup in supervisors %}
+            <option value="{{ sup.user_id }}" {% if selected_supervisor_id|string == sup.user_id|string %}selected{% endif %}>
+                {{ sup.full_name }} ({{ sup.email }})
+            </option>
+            {% endfor %}
+        </select>
+
+        {% if warning_report %}
+            <input type="hidden" name="confirm_high" value="1">
+            <button type="submit">Confirm and Submit Topic Anyway</button>
+        {% else %}
+            <button type="submit">Submit Topic</button>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

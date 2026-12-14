@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Search for Recommended Topics{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Search for Recommended Topics</h2>
+    <p>Enter keywords describing your area of interest to retrieve ranked topics from the departmental archive.</p>
+    <form method="post">
+        <label for="keywords">Keywords</label>
+        <input type="text" id="keywords" name="keywords" value="{{ keywords }}" placeholder="e.g. machine learning fraud detection" required>
+        <button type="submit">Find Topics</button>
+    </form>
+</div>
+
+{% if results is not none %}
+<div class="card">
+    <h3>Recommended Topics</h3>
+    {% if results %}
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Stored Topic Title</th>
+                <th>Session Year</th>
+                <th>Relevance Score (Cosine)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in results %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.title }}</td>
+                <td>{{ item.session_year }}</td>
+                <td>{{ "%.4f"|format(item.score) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No matching topics found in the database for those keywords.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

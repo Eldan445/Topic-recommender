@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}View Submission Status{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>My Topic Submissions</h2>
+    {% if submissions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Proposed Title</th>
+                <th>Supervisor</th>
+                <th>Similarity Verdict</th>
+                <th>Combined Score</th>
+                <th>Status</th>
+                <th>Supervisor Comment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in submissions %}
+            <tr>
+                <td>{{ s.proposed_title }}</td>
+                <td>{{ s.supervisor_name }}</td>
+                <td>
+                    {% if s.verdict %}
+                        <span class="badge badge-{{ s.verdict|lower }}">{{ s.verdict }}</span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ "%.4f"|format(s.combined_score) if s.combined_score is not none else "-" }}</td>
+                <td><span class="badge badge-{{ s.status|lower }}">{{ s.status }}</span></td>
+                <td>{{ s.comment or "Awaiting review" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>You have not submitted any project topics yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

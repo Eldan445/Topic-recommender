@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Manage Topic Database{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Add Single Topic</h2>
+    <form method="post">
+        <input type="hidden" name="action" value="add">
+        <label for="title">Topic Title</label>
+        <input type="text" id="title" name="title" required>
+
+        <label for="session_year">Session Year</label>
+        <input type="text" id="session_year" name="session_year" placeholder="e.g. 2024/2025" required>
+
+        <button type="submit">Add Topic</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Bulk Upload Topics (CSV)</h2>
+    <p>Upload a CSV file with columns <code>title,session_year</code> (or provide a default session year below).</p>
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="bulk_upload">
+        <label for="topics_file">CSV / Text File</label>
+        <input type="file" id="topics_file" name="topics_file" accept=".csv,.txt" required>
+
+        <label for="default_session_year">Default Session Year (optional if in CSV)</label>
+        <input type="text" id="default_session_year" name="default_session_year" placeholder="e.g. 2024/2025">
+
+        <button type="submit">Upload Titles</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Stored Project Topics ({{ topics|length }})</h2>
+    {% if topics %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title &amp; Session Year</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in topics %}
+            <tr>
+                <td>{{ t.topic_id }}</td>
+                <td>
+                    <form method="post" class="inline-form">
+                        <input type="hidden" name="action" value="edit">
+                        <input type="hidden" name="topic_id" value="{{ t.topic_id }}">
+                        <input type="text" name="title" value="{{ t.title }}" required>
+                        <input type="text" name="session_year" value="{{ t.session_year }}" style="max-width: 120px;" required>
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="topic_id" value="{{ t.topic_id }}">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No stored topics yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}View System Reports{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>System Summary</h2>
+    <table>
+        <tbody>
+            <tr><th>Stored Project Topics</th><td>{{ report.topic_count }}</td></tr>
+            <tr><th>Active Similarity Threshold</th><td>{{ current_threshold }}</td></tr>
+            <tr>
+                <th>Users by Role</th>
+                <td>
+                    Students: {{ report.user_counts.get('student', 0) }} |
+                    Supervisors: {{ report.user_counts.get('supervisor', 0) }} |
+                    Admins: {{ report.user_counts.get('admin', 0) }}
+                </td>
+            </tr>
+            <tr>
+                <th>Submissions by Status</th>
+                <td>
+                    Pending: {{ report.submission_counts.get('Pending', 0) }} |
+                    Approved: {{ report.submission_counts.get('Approved', 0) }} |
+                    Rejected: {{ report.submission_counts.get('Rejected', 0) }}
+                </td>
+            </tr>
+            <tr>
+                <th>Similarity Verdicts</th>
+                <td>
+                    HIGH: {{ report.verdict_counts.get('HIGH', 0) }} |
+                    LOW: {{ report.verdict_counts.get('LOW', 0) }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Recent Similarity Checks</h3>
+    {% if report.recent_checks %}
+    <table>
+        <thead>
+            <tr>
+                <th>Result ID</th>
+                <th>Linked Submission Title</th>
+                <th>Cosine</th>
+                <th>Jaccard</th>
+                <th>Combined</th>
+                <th>Verdict</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in report.recent_checks %}
+            <tr>
+                <td>{{ c.result_id }}</td>
+                <td>{{ c.proposed_title or "Standalone Check" }}</td>
+                <td>{{ "%.4f"|format(c.cosine_score) }}</td>
+                <td>{{ "%.4f"|format(c.jaccard_score) }}</td>
+                <td>{{ "%.4f"|format(c.combined_score) }}</td>
+                <td><span class="badge badge-{{ c.verdict|lower }}">{{ c.verdict }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No similarity checks recorded yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Recent Keyword Searches</h3>
+    {% if report.recent_searches %}
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Keywords</th>
+                <th>Matches Returned</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in report.recent_searches %}
+            <tr>
+                <td>{{ log.full_name }}</td>
+                <td>{{ log.role }}</td>
+                <td>{{ log.keywords }}</td>
+                <td>{{ log.results_count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No keyword searches logged yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
